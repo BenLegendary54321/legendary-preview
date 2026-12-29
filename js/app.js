@@ -121,7 +121,7 @@
 
   /* header and footer */
   var cur = function (names) { return names.split(' ').indexOf(page) > -1 ? ' aria-current="page"' : ''; };
-  var shopLinks = [['Best Sellers', 'shop.html?show=best'], ['Full Size', 'shop.html#full-size'], ['3ml Vials', 'shop.html#vials'], ['Gifts &amp; Sets', 'shop.html#gifts']];
+  var shopLinks = [['Best Sellers', 'shop.html?show=best'], ['Full Size', 'shop.html?show=full'], ['3ml Vials', 'shop.html?show=vials'], ['Gifts &amp; Sets', 'shop.html?show=gifts']];
   var li = C.announcements.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   var bar = '<div class="bar"><button aria-label="Pause or play announcements: ' + esc(C.announcements.join('. ')) + '"><ul aria-hidden="true">' + li + li + li + li + '</ul></button></div>';
   var featured = '<img src="' + base + 'img/banners/featured-agarwood.jpg" alt="Agarwood Collection" width="507" height="137">';
@@ -141,7 +141,7 @@
     [['Body Care', 'body-care.html'], ['Membership', 'membership.html'], ['About Us', 'about.html'], ['Blogs', 'blogs.html'], ['Locations', 'locations.html'], ['Contact Us', 'contact.html']].map(function (l) { return '<a href="' + base + l[1] + '">' + l[0] + '</a>'; }).join('') + '<a href="' + base + 'shop.html" style="border:0">' + featured + '</a></div></aside>' +
     '<div class="search" id="search" role="dialog" aria-label="Search"><div class="f"><input type="search" placeholder="Search perfumes, notes, body care" aria-label="Search"><button class="x" data-close aria-label="Close search">×</button></div><div class="res" aria-live="polite"></div></div><div class="toast" role="status"></div>';
   var foot = page === 'compare' ? '' : '<footer class="foot"><div class="g"><div class="blurb"><img src="' + base + 'img/ui/logo.png" alt="Legendary" width="276" height="36"><p>A Malaysian perfume house on a mission to share the best of Malaysia’s fragrances with the world.</p></div>' +
-    col('Shop', [['All Perfume', 'shop.html'], ['Best Sellers', 'shop.html?show=best'], ['Gifts &amp; Sets', 'shop.html#gifts'], ['Body Care', 'body-care.html'], ['Compare', 'compare.html']]) +
+    col('Shop', [['All Perfume', 'shop.html'], ['Best Sellers', 'shop.html?show=best'], ['Gifts &amp; Sets', 'shop.html?show=gifts'], ['Body Care', 'body-care.html'], ['Compare', 'compare.html']]) +
     col('Legendary', [['About Us', 'about.html'], ['Blogs', 'blogs.html'], ['Locations', 'locations.html'], ['Membership', 'membership.html']]) +
     col('Help', [['Contact Us', 'contact.html'], ['FAQ', 'faq.html'], ['Shipping', 'policy.html?p=shipping'], ['Returns', 'policy.html?p=returns']]) +
     col('Find us', [['WhatsApp ' + C.whatsappLabel, wa()], ['Instagram', C.instagram.url], ['Facebook', C.facebook.url], ['TikTok', C.tiktok], ['Shopee', C.shopee]]) +

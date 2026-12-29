@@ -15,20 +15,50 @@
   };
 
   pages.shop = function () {
-    var q = L.params, best = q.get('show') === 'best', col = q.get('collection');
-    var full = L.perfumes.filter(function (p) { return p.type === 'perfume'; }), vials = L.perfumes.filter(function (p) { return /^3 × 3 ml/.test(p.size); }), gifts = L.perfumes.filter(function (p) { return p.type === 'gift' && vials.indexOf(p) < 0; });
-    if (best || col) {
-      var list = L.perfumes.filter(function (p) { return best ? p.bestseller : p.collection === col; });
-      var names = { signature: 'Signature', nyonya: 'Nyonya Collection', spirit: 'Spirit Collection', 'three-wishes': '3 Wishes' };
-      if (list.length) {
-        var t = best ? 'Best Sellers' : names[col] || 'Collection'; $('.banner h1').textContent = t; setTitle(t);
-        main.querySelector('.store').innerHTML = '<p class="shop-note"><a href="shop.html">See all perfume</a></p><div class="grid">' + cards(list, true) + '</div>'; tray(); return;
-      }
+    var store = $('.store'), nav = $('.subnav'), all = L.perfumes, view, who, col;
+    var vials = all.filter(function (p) { return /^3 × 3 ml/.test(p.size); });
+    var full = all.filter(function (p) { return p.type === 'perfume'; });
+    full = ['orchid', 'man'].map(L.find).concat(full.filter(function (p) { return p.id !== 'orchid' && p.id !== 'man'; }));
+    var views = {
+      all: { tab: 'All Perfume', title: 'All Products' },
+      best: { tab: 'Best Sellers', list: all.filter(function (p) { return p.bestseller; }) },
+      full: { tab: 'Full Size', head: 'Full size<br>perfumes', img: 'shop-fullsize.jpg', list: full },
+      vials: { tab: '3ml Vials', head: '3ml vials', img: 'shop-vials.jpg', list: vials },
+      gifts: { tab: 'Gifts & Sets', head: 'Gifts &amp; Sets', img: 'shop-gifts.jpg', list: all.filter(function (p) { return p.type === 'gift' && vials.indexOf(p) < 0; }) }
+    };
+    var people = { all: 'All', her: 'For Her', him: 'For Him', unisex: 'Unisex' };
+    var names = { signature: 'Signature', nyonya: 'Nyonya Collection', spirit: 'Spirit Collection', 'three-wishes': '3 Wishes' };
+    var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? k : ''; };
+    var link = function (v, w) { var q = []; if (v !== 'all') q.push(v ? 'show=' + v : 'collection=' + col); if (w !== 'all') q.push('for=' + w); return 'shop.html' + (q.length ? '?' + q.join('&') : ''); };
+    var pick = function (list) { return who === 'all' ? list : list.filter(function (p) { return p.audience === who; }); };
+    var section = function (k) { var v = views[k], list = pick(v.list); return list.length ? '<section class="grid" aria-label="' + esc(v.tab) + '"><div class="promo"><img src="img/banners/' + v.img + '" alt=""><h2>' + v.head + '</h2></div>' + cards(list, true) + '</section>' : ''; };
+    function read() {
+      var q = new URLSearchParams(location.search), old = { '#full-size': 'full', '#vials': 'vials', '#gifts': 'gifts' }[location.hash];
+      col = own(names, q.get('collection')); view = own(views, q.get('show')) || old || (col ? '' : 'all'); who = own(people, q.get('for')) || 'all';
     }
-    var lead = function (list, a) { return a.map(L.find).concat(list.filter(function (p) { return a.indexOf(p.id) < 0; })); };
-    var sec = function (id, title, img, list) { return '<section class="grid" aria-label="' + title.replace('<br>', ' ') + '"><div class="promo" id="' + id + '"><img src="img/banners/' + img + '" alt=""><h2>' + title + '</h2></div>' + cards(list, true) + '</section>'; };
-    $('.store').innerHTML = sec('full-size', 'Full size<br>perfumes', 'shop-fullsize.jpg', lead(full, ['orchid', 'man'])) + sec('vials', '3ml vials', 'shop-vials.jpg', vials) + sec('gifts', 'Gifts &amp; Sets', 'shop-gifts.jpg', gifts);
-    tray(); if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) requestAnimationFrame(function () { el.scrollIntoView(); }); }
+    function draw() {
+      var v = views[view], name = v ? v.title || v.tab : names[col], html;
+      $('.banner h1').textContent = name; setTitle(name);
+      nav.innerHTML = '<nav aria-label="Perfume categories">' + Object.keys(views).map(function (k) { return '<a href="' + link(k, who) + '" data-t="' + esc(views[k].tab) + '"' + (k === view ? ' aria-current="page"' : '') + '>' + esc(views[k].tab) + '</a>'; }).join('') + '</nav>' +
+        '<div class="for" role="group" aria-label="Who it is for">' + Object.keys(people).map(function (k) { return '<button data-for="' + k + '" aria-pressed="' + (k === who) + '">' + people[k] + '</button>'; }).join('') + '</div>';
+      if (view === 'all') html = ['full', 'vials', 'gifts'].map(section).join('');
+      else if (v && v.img) html = section(view);
+      else { var list = pick(v ? v.list : all.filter(function (p) { return p.collection === col; })); html = list.length ? '<div class="grid">' + cards(list, true) + '</div>' : ''; }
+      store.innerHTML = html || '<div class="empty"><p>There is nothing ' + (who === 'unisex' ? 'unisex' : people[who].toLowerCase()) + ' in ' + esc(name) + ' yet.</p><button class="btn" data-for="all">Show all ' + esc(name) + '</button></div>';
+      L.drawCompare();
+      var on = $('.subnav [aria-current]'), bar = $('.subnav nav'); if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 16;
+    }
+    function go(v, w) {
+      var u = link(v, w); try { history.pushState(null, '', u); } catch (e) { location.href = u; return; }
+      read(); draw();
+    }
+    main.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-for]'), a = e.target.closest('.subnav a');
+      if (b) { var k = b.dataset.for; go(view, k); var f = $('.for [data-for="' + k + '"]'); if (f) f.focus({ preventScroll: true }); }
+      else if (a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); go(Object.keys(views)[$$('.subnav a').indexOf(a)], who); $('.subnav [aria-current]').focus({ preventScroll: true }); }
+    });
+    window.addEventListener('popstate', function () { read(); draw(); });
+    read(); tray(); draw();
   };
 
   pages.bodycare = function () {
@@ -41,7 +71,7 @@
     if (!p) { main.innerHTML = '<div class="empty"><p>We could not find that product.</p><a class="btn" href="shop.html">See all perfume</a></div>'; return; }
     setTitle(p.name, p.name + ', ' + p.size + '. ' + p.description.slice(0, 120));
     var body = p.type === 'bodycare', s = L.state(p), n = p.notes || {}, has = n.top && n.top.length;
-    var crumbs = '<a href="index.html">Home</a> / ' + (body ? '<a href="body-care.html">Bodycare</a> / ' + (s === 'preorder' ? '' : 'Unwritten Collection / ') : '<a href="shop.html">Perfume</a> / <a href="shop.html#' + (p.type === 'gift' ? 'gifts">Gifts &amp; Sets' : 'full-size">Full Size') + '</a> / ') + esc(p.name);
+    var crumbs = '<a href="index.html">Home</a> / ' + (body ? '<a href="body-care.html">Bodycare</a> / ' + 'Unwritten Collection / ' : '<a href="shop.html">Perfume</a> / <a href="shop.html?show=' + (p.type === 'gift' ? 'gifts">Gifts &amp; Sets' : 'full">Full Size') + '</a> / ') + esc(p.name);
     var notes = has ? '<details><summary>Notes</summary><div class="in"><dl><dt>Top notes:</dt><dd>' + n.top.join(', ') + '</dd><dt>Heart notes:</dt><dd>' + n.heart.join(', ') + '</dd><dt>Base notes:</dt><dd>' + n.base.join(', ') + '</dd></dl></div></details>' : p.scent ? '<details><summary>Notes</summary><div class="in">Lead note: ' + esc(p.scent) + '</div></details>' : '';
     var ing = body ? '<details><summary>Ingredient list</summary><div class="in">' + (p.ingredients ? esc(p.ingredients) : 'For the full ingredient list of this scent, <a href="' + L.wa('Hi Legendary, may I have the ingredient list for ' + p.name + '?') + '" target="_blank" rel="noopener"><u>message us on WhatsApp</u></a>.') + '</div></details>' : '';
     var qty = '<div class="qty"><button data-step="-1" aria-label="One less">−</button><input type="number" min="1" max="20" value="1" aria-label="Quantity"><button data-step="1" aria-label="One more">+</button></div>';
