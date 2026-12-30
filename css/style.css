@@ -56,6 +56,7 @@ input,textarea,select{font:inherit;color:inherit}
 .btn:hover{background:#642a2f}.btn[disabled]{background:#b9aaa4;cursor:not-allowed}
 .btn.dark{background:var(--espresso)}.btn.dark:hover{background:#54403a}
 .btn.line{background:transparent;color:var(--espresso);border:1px solid var(--espresso)}.btn.line:hover{background:var(--espresso);color:#fff}
+@media (hover:hover){.btn[data-add]:not([disabled]):hover,#buy-add:hover{background:var(--comparing);color:var(--espresso)}}
 .dot{font-size:.7em;margin:0 .1rem}
 
 /* product cards */
